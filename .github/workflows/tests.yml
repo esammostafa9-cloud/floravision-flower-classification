@@ -23,12 +23,9 @@ jobs:
           cache: pip
       - name: Install
         run: |
-          python -m pip install --upgrade pip "setuptools>=83"  # the runner ships an older, vulnerable setuptools
+          python -m pip install --upgrade pip "setuptools>=84.1"  # the runner ships an older, vulnerable setuptools
           pip install -r requirements.txt
           pip install -e ".[dev]"
-          # Gradio 6.30 caps Pillow below 13, but Pillow 13 fixes 35+ CVEs in the image
-          # decoders the demo exposes; the test suite verifies the demo works with it.
-          pip install "pillow==13.0.0"
       - name: Lint
         run: |
           ruff check src tests demo
@@ -49,13 +46,12 @@ jobs:
           cache: pip
       - name: Install
         run: |
-          python -m pip install --upgrade pip "setuptools>=83"  # the runner ships an older, vulnerable setuptools
+          python -m pip install --upgrade pip "setuptools>=84.1"  # the runner ships an older, vulnerable setuptools
           pip install -r requirements.txt
           pip install -e ".[dev]"
-          # Gradio 6.30 caps Pillow below 13, but Pillow 13 fixes 35+ CVEs in the image
-          # decoders the demo exposes; the test suite verifies the demo works with it.
-          pip install "pillow==13.0.0"
       - name: Static analysis (Bandit)
         run: bandit -c pyproject.toml -r src demo
       - name: Known vulnerabilities in dependencies (pip-audit)
-        run: pip-audit --skip-editable
+        # CVE-2026-137940 (Pillow ImageMath) has no fixed release yet and ImageMath is not used
+        # here. Remove the exception when Pillow publishes a fix.
+        run: pip-audit --skip-editable --ignore-vuln CVE-2026-137940
